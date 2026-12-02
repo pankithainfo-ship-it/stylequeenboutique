@@ -11,8 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
-data/shipping-details.json
-data/shipping-details.json.*.tmp
+# removing json file from the gitinore
+
 
 # Editor directories and files
 .vscode/*

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "6af6a0d5-2272-41b7-8a0a-8659b1de67d9",
+    "savedAt": "2026-12-02T08:46:29.382Z",
+    "email": "pankithainfo@gmail.com",
+    "phone": "+918977118018",
+    "firstName": "ankitha",
+    "lastName": "ankitha",
+    "street": "laxmiguda",
+    "city": "hyderabad",
+    "state": "telangana",
+    "postal": "500077",
+    "deliveryMethod": "courier"
+  },
+  {
+    "id": "7b67abd1-076f-43e7-84f0-0155d1a22486",
+    "savedAt": "2026-12-02T08:48:02.504Z",
+    "email": "pankithainfo@gmail.com",
+    "phone": "+918977118018",
+    "firstName": "ankitha",
+    "lastName": "ankitha",
+    "street": "laxmiguda",
+    "city": "hyderabad",
+    "state": "telangana",
+    "postal": "500077",
+    "deliveryMethod": "courier"
+  }
+]
