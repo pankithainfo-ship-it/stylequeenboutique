@@ -239,6 +239,8 @@
 .delivery-option small { color: var(--muted); font-size: 9px; line-height: 1.5; }
 .delivery-option > strong { color: #466548; font-size: 9px; font-weight: 400; text-transform: uppercase; }
 .checkout-form > .button { min-height: 47px; }
+.shipping-save-error { margin: 0 0 10px; color: #a32637; font-size: 11px; line-height: 1.6; }
+.shipping-save-note { margin: 10px 0 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
 .checkout-layout > .order-summary { margin-top: 3px; }
 .checkout-layout .compact-summary { position: static; }
 .compact-summary { padding: 20px; background: #fff6f4; }
