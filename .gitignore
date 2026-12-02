@@ -11,8 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
-data/shipping-details.json
-data/shipping-details.json.*.tmp
+
 
 # Editor directories and files
 .vscode/*
