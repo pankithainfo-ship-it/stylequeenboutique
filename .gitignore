@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+# removing json file from the gitinore
 
 
 # Editor directories and files
