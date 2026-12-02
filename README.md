@@ -13,6 +13,8 @@ Use `npm run build` to create a production build and `npm run lint` to run ESLin
 
 ## Catalog data
 
-Product, collection, service, and storefront image information lives in [`public/catalog.json`](./public/catalog.json). The app requests this file at `/catalog.json`; product images are served locally from `public/images/`.
+Product details live in [`public/products.json`](./public/products.json), independently from [`public/catalog.json`](./public/catalog.json), which contains collection, service, and storefront information. The app fetches both JSON files and uses their data to render product cards, product pages, and collection filters. Product images are served locally from `public/images/`.
 
-The shopping bag and wishlist are saved in browser local storage. Order confirmation is kept in session storage. Checkout is a front-end demonstration only: it does not charge a payment method, send an order to a server, or save card details. Do not enter real payment information.
+The shopping bag and wishlist are saved in browser local storage. When shipping details are submitted with **Continue to payment**, the local Vite API appends them to `data/shipping-details.json`. That file is git-ignored because it contains personal information. The API listens on `127.0.0.1`; this file-based storage is for local prototyping, not a publicly deployed store.
+
+Order confirmation is kept in session storage. Checkout does not charge a payment method or save card details. Do not enter real payment information.

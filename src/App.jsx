@@ -145,6 +145,8 @@ function App() {
   const [galleryIndex, setGalleryIndex] = useState(0)
   const [notice, setNotice] = useState('')
   const [shipping, setShipping] = useState({ email: '', phone: '', firstName: '', lastName: '', street: '', city: '', state: '', postal: '' })
+  const [shippingSaving, setShippingSaving] = useState(false)
+  const [shippingError, setShippingError] = useState('')
   const [delivery, setDelivery] = useState('courier')
   const [paymentMethod, setPaymentMethod] = useState('card')
   const [order, setOrder] = useState(() => {
@@ -152,10 +154,15 @@ function App() {
   })
 
   useEffect(() => {
-    fetch('/catalog.json')
-      .then((response) => {
-        if (!response.ok) throw new Error(`Catalog request failed (${response.status})`)
-        return response.json()
+    Promise.all([fetch('/catalog.json'), fetch('/products.json')])
+      .then(async ([catalogResponse, productsResponse]) => {
+        if (!catalogResponse.ok) throw new Error(`Catalog request failed (${catalogResponse.status})`)
+        if (!productsResponse.ok) throw new Error(`Product data request failed (${productsResponse.status})`)
+        const [catalogData, productData] = await Promise.all([
+          catalogResponse.json(),
+          productsResponse.json(),
+        ])
+        return { ...catalogData, products: productData.products }
       })
       .then(setCatalog)
       .catch((error) => setLoadError(error.message))
@@ -253,6 +260,27 @@ function App() {
   }
 
   const updateShipping = (event) => setShipping((details) => ({ ...details, [event.target.name]: event.target.value }))
+
+  const saveShippingAndContinue = async (event) => {
+    event.preventDefault()
+    setShippingError('')
+    setShippingSaving(true)
+
+    try {
+      const response = await fetch('/api/shipping-details', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...shipping, delivery }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'The server rejected the shipping details.')
+      navigate('payment')
+    } catch (error) {
+      setShippingError(`Could not save your shipping details: ${error.message}`)
+    } finally {
+      setShippingSaving(false)
+    }
+  }
 
   const placeOrder = (event) => {
     event.preventDefault()
@@ -375,12 +403,14 @@ function App() {
       {route.page === 'checkout' && (
         <main className="page-main checkout-page">
           <div className="checkout-top"><button className="back-link" onClick={() => navigate('bag')}><Icon>arrow_back</Icon> Back to bag</button><div className="checkout-steps"><span className="current">01 <i>Shipping</i></span><span>02 <i>Payment</i></span><span>03 <i>Confirmation</i></span></div></div>
-          <div className="checkout-layout"><form className="checkout-form" onSubmit={(event) => { event.preventDefault(); navigate('payment') }}>
+          <div className="checkout-layout"><form className="checkout-form" onSubmit={saveShippingAndContinue}>
             <p className="eyebrow">Step 1 of 3</p><h1>Shipping &amp; delivery</h1>
             <fieldset><legend>Contact details</legend><div className="form-grid"><label>Email address<input name="email" type="email" value={shipping.email} onChange={updateShipping} required placeholder="you@example.com" /></label><label>Phone number<input name="phone" type="tel" value={shipping.phone} onChange={updateShipping} required placeholder="+1 (555) 000-0000" /></label></div></fieldset>
             <fieldset><legend>Delivery address</legend><div className="form-grid"><label>First name<input name="firstName" value={shipping.firstName} onChange={updateShipping} required /></label><label>Last name<input name="lastName" value={shipping.lastName} onChange={updateShipping} required /></label><label className="wide-field">Street address<input name="street" value={shipping.street} onChange={updateShipping} required /></label><label>City<input name="city" value={shipping.city} onChange={updateShipping} required /></label><div className="form-grid nested-grid"><label>State<input name="state" value={shipping.state} onChange={updateShipping} required /></label><label>Postal code<input name="postal" value={shipping.postal} onChange={updateShipping} required /></label></div></div></fieldset>
             <fieldset><legend>Delivery method</legend><div className="delivery-options"><label className={delivery === 'courier' ? 'delivery-option chosen' : 'delivery-option'}><input type="radio" name="delivery" checked={delivery === 'courier'} onChange={() => setDelivery('courier')} /><span><b>Insured express courier</b><small>2–3 business days in our signature garment box</small></span><strong>Free</strong></label><label className={delivery === 'pickup' ? 'delivery-option chosen' : 'delivery-option'}><input type="radio" name="delivery" checked={delivery === 'pickup'} onChange={() => setDelivery('pickup')} /><span><b>Atelier fitting &amp; pickup</b><small>Ready tomorrow at 418 Mercer Promenade</small></span><strong>Free</strong></label></div></fieldset>
-            <button className="button button-primary" type="submit">Continue to payment <Icon>arrow_forward</Icon></button>
+            {shippingError && <p className="shipping-save-error" role="alert">{shippingError}</p>}
+            <button className="button button-primary" type="submit" disabled={shippingSaving}>{shippingSaving ? 'Saving shipping details…' : 'Continue to payment'} {!shippingSaving && <Icon>arrow_forward</Icon>}</button>
+            <p className="shipping-save-note">Your shipping details are saved to a local JSON file when you continue. This prototype is intended for local use only.</p>
           </form><OrderSummary cart={cart} catalog={catalog} compact /></div>
           <Footer onNavigate={navigate} />
         </main>
